@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Radar</title>
+    <meta name="description" content="Track Google Cloud BigQuery release notes, filter by update type, search keywords, and easily draft and share updates on Twitter/X.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Background glow elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i data-lucide="database"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery <span>Release Radar</span></h1>
+                    <p>Track, analyze, and share Google Cloud BigQuery updates</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <span class="cache-indicator" id="cacheStatus">
+                    <span class="indicator-dot"></span>
+                    <span class="indicator-text">Loading...</span>
+                </span>
+                <button id="refreshBtn" class="btn btn-primary" title="Refresh Release Notes">
+                    <i data-lucide="refresh-cw" class="btn-icon"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Overview Panel -->
+        <section class="stats-grid">
+            <div class="stat-card" data-stat="total">
+                <div class="stat-icon-wrapper">
+                    <i data-lucide="calendar"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="statTotalDays">0</h3>
+                    <p>Update Days</p>
+                </div>
+                <div class="stat-decor border-total"></div>
+            </div>
+            <div class="stat-card" data-stat="feature">
+                <div class="stat-icon-wrapper">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="statFeatures">0</h3>
+                    <p>Features Added</p>
+                </div>
+                <div class="stat-decor border-feature"></div>
+            </div>
+            <div class="stat-card" data-stat="fix">
+                <div class="stat-icon-wrapper">
+                    <i data-lucide="wrench"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="statFixes">0</h3>
+                    <p>Bug Fixes</p>
+                </div>
+                <div class="stat-decor border-fix"></div>
+            </div>
+            <div class="stat-card" data-stat="other">
+                <div class="stat-icon-wrapper">
+                    <i data-lucide="info"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 id="statOthers">0</h3>
+                    <p>Changes & Notices</p>
+                </div>
+                <div class="stat-decor border-other"></div>
+            </div>
+        </section>
+
+        <!-- Main Workspace Layout -->
+        <div class="workspace">
+            <!-- Sidebar Controls -->
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <div class="sidebar-section">
+                        <label for="searchQuery" class="section-label">
+                            <i data-lucide="search"></i> Search Updates
+                        </label>
+                        <div class="search-input-wrapper">
+                            <input type="text" id="searchQuery" placeholder="Search keywords or dates..." autocomplete="off">
+                            <button id="clearSearchBtn" class="clear-btn" style="display: none;">
+                                <i data-lucide="x"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="sidebar-section">
+                        <span class="section-label">
+                            <i data-lucide="filter"></i> Filter Categories
+                        </span>
+                        <div class="filter-options">
+                            <button class="filter-chip active" data-category="all">
+                                <span class="chip-dot"></span> All Updates
+                            </button>
+                            <button class="filter-chip" data-category="Feature">
+                                <span class="chip-dot dot-feature"></span> Features
+                            </button>
+                            <button class="filter-chip" data-category="Fix">
+                                <span class="chip-dot dot-fix"></span> Fixes
+                            </button>
+                            <button class="filter-chip" data-category="Change">
+                                <span class="chip-dot dot-change"></span> Changes
+                            </button>
+                            <button class="filter-chip" data-category="Deprecated">
+                                <span class="chip-dot dot-dep"></span> Deprecations
+                            </button>
+                            <button class="filter-chip" data-category="Announcement">
+                                <span class="chip-dot dot-ann"></span> Announcements
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="sidebar-section">
+                        <span class="section-label">
+                            <i data-lucide="sparkles"></i> Sharing Guide
+                        </span>
+                        <div class="sharing-guide-box">
+                            <p>Hover over any paragraph, feature point, or header in the release notes. Click the emerging <i data-lucide="twitter" class="inline-icon"></i> button to compile a draft tweet instantly!</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Release Notes Feed -->
+            <main class="feed-container">
+                <div class="feed-header">
+                    <h2>Latest Updates</h2>
+                    <span id="resultsCount" class="results-count">Showing all updates</span>
+                </div>
+                
+                <!-- Skeleton Loader -->
+                <div id="skeletonLoader" class="skeleton-loader">
+                    <div class="skeleton-card">
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-text"></div>
+                        <div class="skeleton-text"></div>
+                        <div class="skeleton-text short"></div>
+                    </div>
+                    <div class="skeleton-card">
+                        <div class="skeleton-title"></div>
+                        <div class="skeleton-text"></div>
+                        <div class="skeleton-text short"></div>
+                    </div>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="emptyState" class="empty-state" style="display: none;">
+                    <i data-lucide="alert-circle" class="empty-icon"></i>
+                    <h3>No updates found</h3>
+                    <p>Try refining your search keyword or selecting a different category filter.</p>
+                    <button id="resetFiltersBtn" class="btn btn-secondary">Reset Filters</button>
+                </div>
+
+                <!-- Feed Cards List -->
+                <div id="notesFeed" class="notes-feed"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Glassmorphic Tweet Composer Modal -->
+    <div id="tweetModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i data-lucide="twitter" class="x-logo"></i>
+                    <h2>Compose Update Tweet</h2>
+                </div>
+                <button id="closeModalBtn" class="modal-close-btn">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Preview box of what is being shared -->
+                <div class="source-preview">
+                    <div class="preview-label">Selected Source Text:</div>
+                    <p id="modalSourceText" class="preview-text"></p>
+                </div>
+
+                <!-- Interactive Tweet Editor -->
+                <div class="tweet-editor-container">
+                    <div class="editor-header">
+                        <span class="editor-label">Edit Draft Tweet</span>
+                        <span class="editor-count-label"><span id="charCount">0</span>/280</span>
+                    </div>
+                    <textarea id="tweetTextarea" rows="6" maxlength="500" placeholder="What's happening?"></textarea>
+                    
+                    <div class="editor-footer">
+                        <!-- Progress Circle for Char Count -->
+                        <div class="char-progress-wrapper">
+                            <svg class="char-progress-svg" width="36" height="36" viewBox="0 0 36 36">
+                                <circle class="progress-bg" cx="18" cy="18" r="14" fill="none" stroke-width="3"></circle>
+                                <circle id="progressCircle" class="progress-bar" cx="18" cy="18" r="14" fill="none" stroke-width="3" stroke-dasharray="88" stroke-dashoffset="88"></circle>
+                            </svg>
+                        </div>
+                        <button id="tweetSubmitBtn" class="btn btn-tweet">
+                            <i data-lucide="send"></i>
+                            <span>Post to X</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
